@@ -1,0 +1,32 @@
+{
+  "schema": "supply-v1",
+  "as_of": "2027-01-19T09:00:00-05:00",
+  "plants": {
+    "East": {
+      "zone": "-05:00",
+      "revision": "winter-1",
+      "weekdays": [1, 2, 3, 4, 5],
+      "windows": [["08:00", "15:00"]],
+      "closed": ["2027-01-18"]
+    }
+  },
+  "orders": [
+    {"line":"PO-10", "at":"2027-01-11T08:00:00-05:00", "plant":"East", "supplier":"Blue Vale", "part":"Clip", "unit":"pc", "qty":48,
+     "agreement":{"revision":"A-12", "pack":12, "multiple":2, "demand":25, "effective":"2027-01-01"}}
+  ],
+  "jobs": [
+    {"job":"Earlier", "recorded_at":"2027-01-11T07:30:00-05:00", "plant":"East", "part":"Clip", "unit":"pc", "qty":12, "need_by":"2027-01-19T09:15:00-05:00"},
+    {"job":"Press", "recorded_at":"2027-01-11T08:00:00-05:00", "plant":"East", "part":"Clip", "unit":"pc", "qty":25, "need_by":"2027-01-19T10:00:00-05:00"}
+  ],
+  "events": [
+    {"id":"E01", "line":"PO-10", "kind":"promise", "at":"2027-01-11T09:00:00-05:00", "due":"2027-01-14"},
+    {"id":"E02", "line":"PO-10", "kind":"promise", "at":"2027-01-13T14:00:00-05:00", "due":"2027-01-15"},
+    {"id":"E03", "line":"PO-10", "kind":"arrive", "at":"2027-01-14T10:00:00-05:00", "receipt":"A", "qty":36},
+    {"id":"E04", "line":"PO-10", "kind":"receive", "at":"2027-01-14T10:05:00-05:00", "receipt":"A", "qty":36},
+    {"id":"E05", "line":"PO-10", "kind":"clear", "at":"2027-01-14T11:00:00-05:00", "receipt":"A", "qty":24},
+    {"id":"E06", "line":"PO-10", "kind":"arrive", "at":"2027-01-15T15:30:00-05:00", "receipt":"B", "qty":12},
+    {"id":"E07", "line":"PO-10", "kind":"receive", "at":"2027-01-19T08:00:00-05:00", "receipt":"B", "qty":12},
+    {"id":"E08", "line":"PO-10", "kind":"clear", "at":"2027-01-19T08:30:00-05:00", "receipt":"B", "qty":12},
+    {"id":"E09", "line":"PO-10", "kind":"reserve", "at":"2027-01-19T08:40:00-05:00", "receipt":"A", "qty":12, "job":"Earlier"}
+  ]
+}

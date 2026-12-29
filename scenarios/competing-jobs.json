@@ -1,0 +1,27 @@
+{
+  "schema":"supply-v1", "as_of":"2027-02-01T10:00Z",
+  "plants":{
+    "East":{"zone":"UTC","revision":"weekday-1","windows":[["08:00","15:00"]]},
+    "West":{"zone":"-02:00","revision":"weekday-2","windows":[["07:00","16:30"]]}
+  },
+  "orders":[
+    {"line":"Local","plant":"East","part":"Clip","unit":"pc","supplier":"Blue Vale","qty":16,"at":"2027-01-25T08:00Z"},
+    {"line":"Spare","plant":"West","part":"Clip","unit":"pc","supplier":"Green Vale","qty":3,"at":"2027-01-21T08:00Z"}
+  ],
+  "jobs":[
+    {"job":"41","plant":"East","part":"Clip","unit":"pc","qty":10,"need_by":"2027-02-02T10:00Z","recorded_at":"2027-01-28T10:00Z"},
+    {"job":"42","plant":"East","part":"Clip","unit":"pc","qty":4,"need_by":"2027-02-03T10:00Z","recorded_at":"2027-01-28T10:00Z"},
+    {"job":"43","plant":"East","part":"Clip","unit":"pc","qty":2,"need_by":"2027-02-04T10:00Z","recorded_at":"2027-01-28T10:00Z"},
+    {"job":"44","plant":"West","part":"Clip","unit":"pc","qty":2,"need_by":"2027-02-04T11:00Z","recorded_at":"2027-01-28T10:00Z"}
+  ],
+  "events":[
+    {"id":"P1","kind":"promise","line":"Local","at":"2027-01-25T11:00Z","due":"2027-02-05"},
+    {"id":"P2","kind":"promise","line":"Spare","at":"2027-01-22T11:00Z","due":"2027-01-29"},
+    {"id":"D1","kind":"arrive","line":"Local","receipt":"One","qty":12,"at":"2027-01-29T09:00Z"},
+    {"id":"D2","kind":"receive","line":"Local","receipt":"One","qty":12,"at":"2027-01-29T09:10Z"},
+    {"id":"D3","kind":"clear","line":"Local","receipt":"One","qty":12,"at":"2027-01-29T09:20Z"},
+    {"id":"D4","kind":"arrive","line":"Spare","receipt":"Two","qty":3,"at":"2027-01-29T10:00Z"},
+    {"id":"D5","kind":"receive","line":"Spare","receipt":"Two","qty":3,"at":"2027-01-29T10:10Z"},
+    {"id":"D6","kind":"clear","line":"Spare","receipt":"Two","qty":3,"at":"2027-01-29T10:20Z"}
+  ]
+}

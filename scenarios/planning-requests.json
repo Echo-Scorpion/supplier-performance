@@ -1,0 +1,7 @@
+{
+  "schema": "requests-v1",
+  "requests": [
+    {"line":"PO-10", "required_qty":25, "need_by":"2027-01-19"},
+    {"line":"PO-10", "required_qty":48, "need_by":"2027-01-20"}
+  ]
+}

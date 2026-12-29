@@ -1,0 +1,5 @@
+{
+  "agreement":"A-12","whole_packs":3,"packs":4,"whole_pack_excess":11,"multiple_excess":12,
+  "first_free":18,"first_held":6,"second_free":12,"held_after_return":6,"free_after_return":30,
+  "returned":12,"net_free":36,"original":1,"frozen":1,"scored":1
+}

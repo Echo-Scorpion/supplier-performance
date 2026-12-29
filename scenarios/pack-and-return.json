@@ -1,0 +1,20 @@
+{
+  "schema":"supply-v1","as_of":"2027-02-04T12:00Z",
+  "plants":{"East":{"revision":"open-1","zone":"UTC","windows":[["08:00","17:00"]]}},
+  "orders":[
+    {"line":"R-2","plant":"East","part":"Clip","unit":"pc","supplier":"Vale","qty":48,
+     "at":"2027-02-01T08:00Z","inspection":"visual",
+     "agreement":{"revision":"A-12","effective":"2027-01-01","pack":12,"multiple":2,"demand":25}}
+  ],
+  "events":[
+    {"line":"R-2","id":"P","kind":"promise","due":"2027-02-03","at":"2027-02-01T09:00Z"},
+    {"line":"R-2","id":"A1","kind":"arrive","receipt":"First","qty":24,"at":"2027-02-02T10:00Z"},
+    {"line":"R-2","id":"A2","kind":"receive","receipt":"First","qty":24,"at":"2027-02-02T10:05Z"},
+    {"line":"R-2","id":"A3","kind":"clear","receipt":"First","qty":18,"at":"2027-02-02T11:00Z"},
+    {"line":"R-2","id":"B1","kind":"arrive","receipt":"Second","qty":24,"at":"2027-02-03T08:30Z"},
+    {"line":"R-2","id":"B2","kind":"receive","receipt":"Second","qty":24,"at":"2027-02-03T08:35Z"},
+    {"line":"R-2","id":"B3","kind":"clear","receipt":"Second","qty":24,"at":"2027-02-03T09:00Z"},
+    {"line":"R-2","id":"B4","kind":"return","from":"free","receipt":"Second","qty":12,"at":"2027-02-03T11:00Z"},
+    {"line":"R-2","id":"A4","kind":"clear","receipt":"First","qty":6,"at":"2027-02-04T10:00Z"}
+  ]
+}

@@ -1,0 +1,21 @@
+{
+  "schema": "supply-v1", "as_of":"2027-01-05T13:00:00Z",
+  "plants":{"East":{"zone":"UTC","revision":"weekday-1","windows":[["08:00","16:00"]]}},
+  "orders":[
+    {"line":"Threshold","plant":"East","part":"Pin","supplier":"Bay",
+     "at":"2027-01-01T12:00:00Z","unit":"pc","qty":100,"inspection":"sample"},
+    {"line":"Clip-12","plant":"East","part":"Clip","supplier":"Blue Vale",
+     "at":"2027-01-01T13:00:00Z","unit":"pc","qty":12}
+  ],
+  "jobs":[
+    {"job":"Press","qty":30,"plant":"East","part":"Pin","unit":"pc","recorded_at":"2027-01-02T09:00Z","need_by":"2027-01-06T12:00Z"}
+  ],
+  "events":[
+    {"id":"Q1","line":"Threshold","kind":"promise","at":"2027-01-02T08:05Z","due":"2027-01-04"},
+    {"id":"Q2","line":"Threshold","kind":"arrive","at":"2027-01-04T11:30Z","receipt":"Box","qty":35},
+    {"id":"Q3","line":"Threshold","kind":"receive","at":"2027-01-04T12:00Z","receipt":"Box","qty":35},
+    {"id":"Q4","line":"Threshold","kind":"clear","at":"2027-01-04T14:00Z","receipt":"Box","qty":20},
+    {"id":"Q5","line":"Clip-12","kind":"promise","at":"2027-01-02T09:00Z","due":"2027-01-13"},
+    {"id":"Q6","line":"Clip-12","kind":"promise","at":"2027-01-04T15:00Z","due":"2027-01-16"}
+  ]
+}

@@ -1,0 +1,30 @@
+{
+  "status": "ok",
+  "scored_lines": 0,
+  "met_original": 0,
+  "met_frozen": 0,
+  "lines": [
+    {
+      "line": "P4",
+      "first_usable_days": 3,
+      "complete_receipt_days": 2,
+      "complete_usable_days": 3,
+      "original_due": null,
+      "frozen_due": null,
+      "met_original": null,
+      "met_frozen": null,
+      "excluded": "no_promise"
+    },
+    {
+      "line": "P5",
+      "first_usable_days": null,
+      "complete_receipt_days": null,
+      "complete_usable_days": null,
+      "original_due": null,
+      "frozen_due": null,
+      "met_original": null,
+      "met_frozen": null,
+      "excluded": "cancelled"
+    }
+  ]
+}

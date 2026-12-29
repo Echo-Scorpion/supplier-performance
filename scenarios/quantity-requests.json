@@ -1,0 +1,8 @@
+{
+  "schema":"requests-v1",
+  "requests":[
+    {"line":"Threshold","required_qty":30,"need_by":"2027-01-06"},
+    {"line":"Threshold","required_qty":100,"need_by":"2027-01-13"},
+    {"line":"Clip-12","required_qty":12,"need_by":"2027-01-22"}
+  ]
+}

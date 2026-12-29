@@ -1,0 +1,30 @@
+{
+  "status": "ok",
+  "scored_lines": 1,
+  "met_original": 1,
+  "met_frozen": 1,
+  "lines": [
+    {
+      "line": "P2",
+      "first_usable_days": null,
+      "complete_receipt_days": 3,
+      "complete_usable_days": null,
+      "original_due": "2027-01-04",
+      "frozen_due": "2027-01-04",
+      "met_original": true,
+      "met_frozen": true,
+      "excluded": null
+    },
+    {
+      "line": "P3",
+      "first_usable_days": 6,
+      "complete_receipt_days": null,
+      "complete_usable_days": null,
+      "original_due": "2027-01-12",
+      "frozen_due": "2027-01-12",
+      "met_original": null,
+      "met_frozen": null,
+      "excluded": "open"
+    }
+  ]
+}

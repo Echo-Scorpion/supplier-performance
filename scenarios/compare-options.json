@@ -1,0 +1,22 @@
+{
+  "schema":"options-v1",
+  "short_piece_cost_cents":10000,
+  "supplies":[
+    {"id":"Friday","line":"Local","qty":2,"stage":"outstanding","arrive_at":"2027-02-05T08:00Z","available_at":"2027-02-05T09:00Z"},
+    {"id":"Monday","line":"Local","qty":2,"stage":"outstanding","arrive_at":"2027-02-08T08:00Z","available_at":"2027-02-08T09:00Z"}
+  ],
+  "options":[
+    {"name":"Advance Monday only","cost_cents":2500,"success_bp":9000,"actions":[
+      {"kind":"expedite","supply":"Monday","qty":2,"arrive_at":"2027-02-04T08:00Z","available_at":"2027-02-04T09:00Z"}]},
+    {"name":"Advance both balances","cost_cents":8000,"success_bp":8000,"actions":[
+      {"kind":"expedite","supply":"Friday","qty":2,"arrive_at":"2027-02-03T08:00Z","available_at":"2027-02-03T09:00Z"},
+      {"kind":"expedite","supply":"Monday","qty":2,"arrive_at":"2027-02-04T08:00Z","available_at":"2027-02-04T09:00Z"}]},
+    {"name":"Transfer two from West","cost_cents":1000,"success_bp":10000,"actions":[
+      {"kind":"transfer","line":"Spare","to":"East","qty":2,"arrive_at":"2027-02-02T09:00Z","available_at":"2027-02-02T10:00Z"}]},
+    {"name":"Split sourcing","cost_cents":7000,"success_bp":9000,"actions":[
+      {"kind":"alternate","supplier":"Glass Bay","supply":"Friday","qty":2,"arrive_at":"2027-02-03T08:30Z","available_at":"2027-02-03T09:30Z"}]},
+    {"name":"Move two starts","cost_cents":12000,"success_bp":10000,"actions":[
+      {"kind":"reschedule","job":"42","need_by":"2027-02-05T11:00Z"},
+      {"kind":"reschedule","job":"43","need_by":"2027-02-08T11:00Z"}]}
+  ]
+}

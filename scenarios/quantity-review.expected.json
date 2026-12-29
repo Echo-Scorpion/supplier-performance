@@ -1,0 +1,8 @@
+{
+  "met_original":0, "met_frozen":0, "scored_lines":0, "arrived":35, "cleared":20,
+  "short":10, "awaiting_arrival_for_30":0, "waiting_for_30":10,
+  "arrival_for_30":"2027-01-04", "estimated_clearance_median":"2027-01-06",
+  "estimated_clearance_p90":"2027-01-07", "documented_station_delivery":false,
+  "baseline_short":10, "rush_short":10, "check_short":0, "review_first":"Check inspection capacity",
+  "check_net_cents":20500
+}

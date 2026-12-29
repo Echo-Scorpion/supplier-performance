@@ -1,0 +1,55 @@
+[build-system]
+requires = ["setuptools==80.9.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "supplier-performance"
+version = "0.1.0"
+description = "Offline supplier commitment, clearance and material coverage review"
+readme = "README.md"
+authors = [{ name = "Echo-Scorpion" }]
+license = "Apache-2.0"
+license-files = ["LICENSE", "NOTICE", "THIRD_PARTY.md"]
+requires-python = ">=3.13"
+dependencies = []
+classifiers = [
+  "Development Status :: 3 - Alpha",
+  "Programming Language :: Python :: 3.13",
+  "Programming Language :: Python :: 3.14",
+  "Topic :: Office/Business",
+]
+
+[project.urls]
+Repository = "https://github.com/Echo-Scorpion/supplier-performance"
+Documentation = "https://github.com/Echo-Scorpion/supplier-performance/blob/main/docs/usage.md"
+Issues = "https://github.com/Echo-Scorpion/supplier-performance/issues"
+
+[project.scripts]
+supplier-performance = "supplier_performance.cli:main"
+
+[tool.setuptools]
+packages = ["supplier_performance"]
+include-package-data = false
+
+[tool.setuptools.package-data]
+supplier_performance = [
+  "resources/common.js", "resources/review.js", "resources/evaluation.js",
+  "resources/theme.css"
+]
+
+[tool.setuptools.data-files]
+"share/supplier-performance/examples/01-moved-promise" = [
+  "examples/01-moved-promise/lines.csv", "examples/01-moved-promise/promises.csv",
+  "examples/01-moved-promise/receipts.csv"
+]
+"share/supplier-performance" = [
+  "SPEC.md", "expected/01-moved-promise.json", "scenarios/pack-and-hold.json",
+  "scenarios/pack-and-hold.expected.json", "scenarios/moved-requests.json"
+]
+
+[tool.ruff]
+target-version = "py313"
+line-length = 105
+
+[tool.ruff.lint]
+extend-select = ["I"]

@@ -1,0 +1,67 @@
+name: Offline supplier checks
+
+"on":
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    if: github.event.repository.visibility == 'public' && github.event.repository.private == false
+    name: Python ${{ matrix.python }} on Ubuntu
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      max-parallel: 1
+      matrix:
+        python: ["3.13", "3.14"]
+    env:
+      RUFF_NUM_THREADS: "1"
+      PIP_DISABLE_PIP_VERSION_CHECK: "1"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: ${{ matrix.python }}
+      - name: Install locked build and lint tools
+        run: |
+          python -m pip install --only-binary=:all: --require-hashes -r requirements-dev.txt
+      - name: Check code and formatting
+        run: |
+          python -m ruff check supplier_performance tests tools setup.py app.py
+          python -m ruff format --check supplier_performance tests tools setup.py app.py
+      - name: Run the README example and verify all six packets
+        run: |
+          python app.py examples/01-moved-promise
+          python verify.py
+          python verify.py --run python app.py
+      - name: Run unit tests
+        run: python -m unittest discover
+      - name: Verify the source distribution, wheel, notices and installed CLI
+        run: |
+          python tools/release.py
+          python tools/smoke.py --source-tests
+      - name: Generate all nine offline reports
+        if: matrix.python == '3.14'
+        run: python -m tools.demo --zip work/walkthrough.zip
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        if: matrix.python == '3.14'
+        with:
+          node-version: "24"
+          package-manager-cache: false
+      - name: Exercise the reports offline in Chromium
+        if: matrix.python == '3.14'
+        run: |
+          npm ci --ignore-scripts --no-fund --no-audit
+          npx --no-install playwright install --with-deps --only-shell chromium
+          npm test
+      - name: Record a synthetic timing sample without a speed gate
+        if: matrix.python == '3.14' && github.event_name == 'workflow_dispatch'
+        run: python tools/benchmark.py --runs 3

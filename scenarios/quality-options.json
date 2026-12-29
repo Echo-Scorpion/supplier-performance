@@ -1,0 +1,25 @@
+{
+  "schema":"options-v1",
+  "short_piece_cost_cents":3000,
+  "quality_slots":[
+    {"id":"Fast","plant":"East","at":"2027-01-06T11:00Z","qty":10},
+    {"id":"Afternoon","plant":"East","at":"2027-01-06T14:00Z","qty":15},
+    {"id":"Routine","plant":"East","at":"2027-01-07T10:00Z","qty":20},
+    {"id":"Bulk","plant":"East","at":"2027-01-08T15:00Z","qty":65}
+  ],
+  "supplies":[
+    {"id":"At inspection","line":"Threshold","qty":15,"stage":"held","slot":"Routine",
+     "available_at":"2027-01-07T10:00Z"},
+    {"id":"Balance","line":"Threshold","qty":65,"stage":"outstanding","slot":"Bulk",
+     "arrive_at":"2027-01-08T09:00Z","available_at":"2027-01-08T15:00Z"}
+  ],
+  "options":[
+    {"name":"Rush the next shipment","success_bp":9500,"cost_cents":8000,"actions":[
+      {"kind":"expedite","supply":"Balance","qty":10,"slot":"Afternoon",
+       "arrive_at":"2027-01-06T13:00Z","available_at":"2027-01-06T14:00Z"}
+    ]},
+    {"name":"Check inspection capacity","success_bp":8000,"cost_cents":3500,"actions":[
+      {"kind":"inspection","supply":"At inspection","qty":10,"slot":"Fast","available_at":"2027-01-06T11:00Z"}
+    ]}
+  ]
+}

@@ -1,0 +1,19 @@
+{
+  "status": "ok",
+  "scored_lines": 1,
+  "met_original": 0,
+  "met_frozen": 1,
+  "lines": [
+    {
+      "line": "P1",
+      "first_usable_days": 4,
+      "complete_receipt_days": 8,
+      "complete_usable_days": 10,
+      "original_due": "2027-01-07",
+      "frozen_due": "2027-01-09",
+      "met_original": false,
+      "met_frozen": true,
+      "excluded": null
+    }
+  ]
+}

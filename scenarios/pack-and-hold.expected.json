@@ -1,0 +1,8 @@
+{
+  "met_original": 0, "met_frozen": 1, "scored_lines": 1,
+  "ordered": 48, "demand": 25, "packs": 4, "excess": 23,
+  "friday_received": 48, "friday_cleared": 24, "friday_at_gate": 12,
+  "next_receiving": "2027-01-19T08:00:00-05:00",
+  "tuesday_cleared": 36, "tuesday_reserved": 12, "tuesday_free": 24,
+  "press_short": 1, "delivered": 0, "press_material_ready": false
+}

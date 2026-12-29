@@ -1,0 +1,12 @@
+{
+  "name": "supplier-performance-browser-checks",
+  "private": true,
+  "license": "Apache-2.0",
+  "files": ["tests/reports.cjs", "NOTICE", "THIRD_PARTY.md"],
+  "scripts": {
+    "test": "node tests/reports.cjs"
+  },
+  "devDependencies": {
+    "playwright": "1.66.1"
+  }
+}

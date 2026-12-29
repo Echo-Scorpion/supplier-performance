@@ -1,0 +1,4 @@
+* text=auto eol=lf
+# Preserve original packet bytes so their snapshot IDs stay stable.
+*.csv -text whitespace=cr-at-eol
+*.png binary
