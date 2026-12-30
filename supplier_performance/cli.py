@@ -29,6 +29,9 @@ def _json_file(path):
 
 
 def _run(args):
+    for option, key in (("--compare", args.compare), ("--replay", args.replay)):
+        if key is not None and not key.strip():
+            raise ValueError(f"{option} requires a nonempty snapshot ID")
     sources = [args.packet, args.mapping, args.options, args.requests, args.history]
     details = [*sources, args.as_of, args.known_at]
     if (args.replay or args.list or args.compare) and not args.archive:
@@ -55,7 +58,8 @@ def _run(args):
         if any((*details, args.evaluate)):
             raise ValueError("--replay uses only archived evidence")
         saved = read_snapshot(args.archive, args.replay)
-        report = snapshot_report(saved["inputs"])
+        inputs = saved["inputs"]
+        report = snapshot_report(inputs)
         body = encode(report)
         if encode(saved["review"]) != body:
             raise ValueError(
@@ -84,10 +88,17 @@ def _run(args):
             return wire_result(report)
         key, bundle, body = make_snapshot(inputs, report, keep_bundle=bool(args.archive))
     if args.compare:
-        previous = read_snapshot(args.archive, args.compare)["review"]
-        if previous["schema"] != "review-v1" or report["schema"] != "review-v1":
-            raise ValueError("Compare two release reviews")
-        report["changes"] = differences(previous, report, args.compare)
+        original = read_snapshot(args.archive, args.compare)
+        previous = original["review"]
+        if previous["schema"] == report["schema"] == "review-v1":
+            report["changes"] = differences(previous, report, args.compare)
+        elif previous["schema"] == report["schema"] == "evaluation-v1":
+            from .evaluation import check_issue
+
+            check = check_issue(original["inputs"]["packet"], previous, inputs["packet"], report)
+            report["issue_check"] = {"snapshot": args.compare, **check}
+        else:
+            raise ValueError("Compare two release reviews or two frozen evaluations")
         body = encode(report)
     output = {**report, "snapshot": key}
     exports = []
@@ -120,7 +131,9 @@ def main(argv=None):
     parser.add_argument("--options", type=Path, help="Compare an options-v1 scenario")
     parser.add_argument("--requests", type=Path, help="Assess thresholds from requests-v1")
     parser.add_argument("--history", type=Path, help="Earlier observations for requested quantities")
-    parser.add_argument("--evaluate", type=Path, help="Rolling holdout on a history-v1 JSON file")
+    parser.add_argument(
+        "--evaluate", type=Path, help="Rolling or frozen holdout on a history-v1 JSON file"
+    )
     parser.add_argument("--evidence", type=Path, help="Export a detailed review JSON file")
     parser.add_argument("--report", type=Path, help="Save an offline HTML report")
     parser.add_argument("--table", type=Path, help="Export a release reconciliation CSV")
@@ -128,7 +141,9 @@ def main(argv=None):
     parser.add_argument("--archive", type=Path, help="Local SQLite evidence archive")
     parser.add_argument("--list", action="store_true", help="List immutable snapshot IDs")
     parser.add_argument("--replay", help="Recompute an archived snapshot by ID")
-    parser.add_argument("--compare", help="Show changes from another snapshot in the evidence")
+    parser.add_argument(
+        "--compare", help="Compare reviews or check frozen predictions against an issue snapshot"
+    )
     args = parser.parse_args(argv)
     archive_errors = ()
     if args.archive is not None:

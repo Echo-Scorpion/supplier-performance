@@ -209,6 +209,99 @@ A `history-v1` document supplies `rows` and optional `through`. For evaluation i
 
 Use `options-v1` independently from forecasting. [The cross-plant example](../scenarios/compare-options.json) models transfers, separate balances, alternate supply and changed jobs. [The inspection example](../scenarios/quality-options.json) ties each available time to a finite capacity slot. Supply `success_bp` in basis points and costs in integer cents. Each alternative consumes the baseline only once and has its own explanatory job assignments. Do not add a forecast to physical stock.
 
+### Freeze history before testing a forecast
+
+For a fixed time split, choose the three windows before examining any final
+outcome. This example in the source checkout uses a fictional generator.
+It allows one month for November decisions to resolve before the test begins.
+
+```python
+import json
+from pathlib import Path
+from tools.generate_history import generate
+
+seed = 736121
+history = generate(seed, shifted=False)
+for row in history["rows"]:
+    row["line"] = f"S{seed}-" + row["line"]
+history.update(calibration_start="2025-01-01", calibration_issue_end="2025-11-30")
+path = Path("work/frozen.json")
+path.parent.mkdir(parents=True, exist_ok=True)
+with path.open("x", encoding="utf-8") as target:
+    json.dump(history, target)
+```
+
+```sh
+python app.py --evaluate work/frozen.json --report work/frozen.html --evidence work/frozen-results.json
+```
+
+Open **Frozen history**. The control chosen before testing used 222 full
+calibration outcomes. The comparison above it shows the strongest control
+after scoring 244 later releases. Choose **Calibration decisions** in the
+outcome filter and search for `Group 1` to trace earlier decisions for that
+group. The JSON includes `frozen.selection`, `frozen.locked_control`,
+`frozen.locked_result`, `frozen.comparison` and the individual
+`calibration_records` and `records`. The console summary omits both record
+arrays. See the [time rules](policy.md#rolling-and-frozen-evaluation) and
+[results and limitations](checks.md#frozen-comparison).
+
+Pass the **entire** `history-v1` document to `predict(request, history)`,
+`forecast(..., history=history)` or `--history` to preserve the observation
+cutoff and any training freeze. A bare list in Python carries no document
+cutoffs and uses history visible at the decision. Neither path applies the
+experimental corrections to a live request.
+
+### Check a saved forecast batch
+
+For a prospective comparison, keep each decision as originally issued.
+Include all later releases in the selected batch, even if the model abstains.
+Keep an arrival only when it was documented by the decision. Leave later
+arrivals, clearance outcomes and clearance portions out of the first file.
+Archive it before collecting outcomes. Keep its snapshot ID independently.
+
+For a **fictional rehearsal**, the following code takes the first two test
+orders from `work/frozen.json` above, withholds both outcomes and then
+reveals just the first. Both outcomes already exist in the source example.
+This demonstrates the comparison and supplies no prospective performance evidence.
+
+```python
+import json
+from pathlib import Path
+
+batch = json.loads(Path("work/frozen.json").read_bytes())
+split = batch["holdout_start"]
+earlier = [r for r in batch["rows"] if r["decision"] < split]
+first, second = [r for r in batch["rows"] if r["decision"] >= split][:2]
+hidden = [{k: v for k, v in row.items() if k not in ("arrival", "usable", "portions")}
+          for row in (first, second)]
+issued = dict(batch, rows=earlier + hidden, through=second["decision"])
+followup = dict(batch, rows=earlier + [first, hidden[1]])
+for name, doc in (("issued", issued), ("followup", followup)):
+    with Path(f"work/{name}.json").open("x", encoding="utf-8") as target:
+        json.dump(doc, target)
+```
+
+```powershell
+python app.py --evaluate work/issued.json --archive work/forecasts.db --evidence work/issued-result.json
+$issueId = (Get-Content -Raw work/issued-result.json | ConvertFrom-Json).snapshot
+python app.py --evaluate work/followup.json --archive work/forecasts.db --compare $issueId --evidence work/checked.json --report work/checked.html
+```
+
+Expect `issue_check` to show two decisions, two forecasts and one resolved
+forecast. Only the resolved forecast enters the error comparison. The
+original record retains all eleven `control_dates`. The check requires
+the same earlier history, settings, locked control, release IDs, decision
+facts, predictions and adjustments. Only advance `through` and append outcome
+evidence with its actual recording dates. A changed promise or corrected
+history needs a separate, clearly identified analysis. A mismatch stops
+the comparison before saving a new snapshot or replacing any export.
+
+To reproduce the comparison, use `--replay` with the snapshot from
+`work/checked.json` and `--compare` with the original issue ID in the same
+archive. Replaying the later snapshot by itself gives its ordinary evaluation.
+The comparison checks consistency. It cannot prove who supplied the evidence,
+when it was collected or whether the outcomes were attributed correctly.
+
 ## Local customization and optional integrations
 
 - CSV mappings are JSON objects keyed by filename, then canonical column name. For example `{"lines.csv":{"line":"release_id","ordered":"order_day"}}` with `--mapping mapping.json` renames just those columns. Supply exactly the expected columns after mapping.
@@ -242,7 +335,7 @@ strategy = Strategy("inspection-median-v1", inspection_only)
 history = json.loads(Path("work/thresholds.json").read_bytes())
 snapshot = snapshot_report(capture("scenarios/quantity-review.json"))
 result = forecast(snapshot, line="Threshold", required_qty=30, need_by="2027-01-06",
-                  history=history["rows"], strategy=strategy)
+                  history=history, strategy=strategy)
 assert result["p50"] == "2027-01-06" and result["p90"] is None
 assert result["short_free"] == 10
 ```

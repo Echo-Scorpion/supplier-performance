@@ -89,3 +89,62 @@ be booked by then. A January 18 request can still receive an estimate.
 An opening on a forecast day is only a lower bound because the arrival
 hour is uncertain. A rejected or returned quantity cannot count as awaiting
 inspection. Report any shortage of free pieces separately.
+
+### Observed time and production calendars
+
+Measure elapsed supplier and clearance days between plant-local dates. A Friday
+order that arrives on Tuesday after a Monday holiday took four calendar days.
+Wednesday clearance makes five. A production planner may count different
+working days for a particular shift. Keep the original dates, the calendar
+revision and that scheduling calculation separate. If a second order has one
+of two pieces outstanding, both completion durations for that order remain
+unknown. Its partial receipt stays visible and the order stays open. Neither
+the completed order's lead time nor a forecast changes the second order's
+status, reservations or inventory parameters.
+
+### Rolling and frozen evaluation
+
+Rolling evaluation forecasts each decision from earlier decisions and outcomes
+recorded by then. An earlier test order can inform a later one once its outcome
+is known. For a fixed comparison, set `calibration_start` before `holdout_start`.
+The estimator then uses only decisions and labels recorded **before**
+`calibration_start`. Open observations remain censored at that same boundary.
+Each query can still use its own known facts, such as a documented arrival.
+Use the same trusted, deterministic strategy throughout a comparison.
+
+Issue calibration forecasts from `calibration_start` through the inclusive
+`calibration_issue_end`. The latter defaults to the day before `holdout_start`.
+A gap after the last issue allows time to observe those outcomes. Decisions
+in that gap count as follow-up rows and enter neither fit nor test. Labels
+recorded on or after `holdout_start` cannot change the chosen comparison or
+calibration. The final period includes decisions from `holdout_start` through
+`through`. A later result can resolve an open prediction when replayed with
+a later observation cutoff. It cannot train another prediction in this period.
+
+For each matched forecast the signed error is the observed clearance date
+minus the predicted date. Select the simple control with the smallest sum of
+absolute errors on the same full releases. Ties favor fewer false ready calls,
+then the [declared order](../supplier_performance/evaluation.py). Lock that
+choice on calibration only when at least 50 full forecasts have outcomes and
+none of the issued full forecasts remain unresolved. Always report the
+strongest control found on the final releases separately. That retrospective
+comparison is the harder test for improvement.
+
+The advisory correction groups full forecasts by plant, supplier, part, unit,
+order-size band, inspection process, expedite status and whether the material
+has arrived. Each group independently needs at least 50 matched forecasts
+and no unresolved issued forecasts. A pending order can therefore block the
+pooled control choice while a different plant has a usable comparison.
+Partial requests, abstentions and already observed outcomes do not enter
+the fit. Inspect them in `calibration_records`.
+
+For every method, add its lower median signed error from the earlier group.
+Constrain adjusted dates to the day after the decision or later and to the
+forecast arrival median or later when available. Keep all eleven raw controls
+and their eleven adjusted variants in the comparison. On the same supported
+cases, a second upper date adds the signed error at one-based rank
+`ceil(0.90 × (n + 1))` to the raw shadow median, bounded below by the adjusted
+median. It requires a raw P90. The before and by counts expose how many
+clearances fall on the boundary day. This trial makes no probability or
+coverage guarantee. Only the original forecasts enter the numeric checks.
+No adjustment is sent to the planner, applied to stock or used to score a supplier.
