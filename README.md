@@ -56,6 +56,7 @@ Reproduce this view with `python app.py examples/02-held-and-open --as-of 2027-0
 | Use the library, install a wheel or resolve an error | [Usage and API](docs/usage.md) · [Troubleshooting](docs/usage.md#troubleshooting) |
 | Explain holds, corrections, reservations and returns | [Decision rules](docs/policy.md) · [25-piece job](scenarios/pack-and-hold.expected.json) |
 | Compare an expedite with an inspection slot | [Quantity example](scenarios/quantity-review.expected.json) · [Run the comparison](docs/usage.md#forecast-and-comparison) |
+| Check whether a forecast held up | [Freeze history](docs/usage.md#freeze-history-before-testing-a-forecast) · [Check saved decisions](docs/usage.md#check-a-saved-forecast-batch) · [Results by plant](docs/checks.md#frozen-comparison) |
 | Verify results or contribute a case | [Checks and limitations](docs/checks.md) · [Contributing](CONTRIBUTING.md) |
 
 Run `python -m tools.demo` to generate nine fictional decisions, then open `work/demo/index.html`. The [source and provenance notes](THIRD_PARTY.md) cover the fixtures and screenshot. Keep reports private when working with your own data. HTML, JSON and archives include evidence.

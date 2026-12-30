@@ -83,7 +83,7 @@ def _review(inputs):
 
 def wire_result(review):
     if review["schema"] == "evaluation-v1":
-        return {k: v for k, v in review.items() if k != "records"}
+        return {k: v for k, v in review.items() if k not in ("records", "calibration_records")}
     fields = (
         "line",
         "first_usable_days",

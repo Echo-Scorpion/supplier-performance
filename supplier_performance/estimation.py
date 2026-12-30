@@ -194,6 +194,38 @@ def history_rows(history):
     return sorted(rows, key=lambda o: (o.decision, o.line))
 
 
+def calibration_period(document):
+    """Return the inclusive issue window. Both planner and evaluator freeze before it."""
+    if "calibration_start" not in document:
+        if "calibration_issue_end" in document:
+            raise ValueError("calibration_issue_end requires calibration_start")
+        return None
+    start = day(document["calibration_start"], "calibration_start")
+    split = day(document.get("holdout_start"), "holdout_start")
+    if start == date.min or start >= split:
+        raise ValueError("calibration_start must leave a training period and precede holdout_start")
+    last_issue = day(
+        document.get("calibration_issue_end", iso(split - timedelta(days=1))), "calibration_issue_end"
+    )
+    if not start <= last_issue < split:
+        raise ValueError("calibration_issue_end must be within the calibration period")
+    return start, last_issue
+
+
+def prediction_history(history):
+    """Keep document cutoffs with the rows. A bare list uses the query's own clock."""
+    if isinstance(history, list):
+        return history_rows(history), None
+    if not isinstance(history, dict) or history.get("schema") != "history-v1":
+        raise ValueError("Expected history-v1")
+    through = day(history["through"], "through") if "through" in history else None
+    period = calibration_period(history)
+    if period is not None:
+        trained = period[0] - timedelta(days=1)
+        through = min(through or trained, trained)
+    return history_rows(history.get("rows")), through
+
+
 def comparable(query: Observation, history):
     """A release never supplies its own outcome, even at a different decision date."""
     qty_class = query.quantity_class
@@ -366,10 +398,13 @@ def estimate(query, candidates, *, policy=Policy(), strategy: Strategy | None = 
     }
 
 
-def predict(request: dict, history: list[dict], *, policy=Policy(), strategy: Strategy | None = None):
+def predict(
+    request: dict, history: list[dict] | dict, *, policy=Policy(), strategy: Strategy | None = None
+):
     """Estimate a requested usable quantity from earlier, compatible releases."""
     query = observation(request)
     query = query.visible(query.decision)
-    return estimate(
-        query, list(comparable(query, history_rows(history))), policy=policy, strategy=strategy
-    )
+    rows, through = prediction_history(history)
+    if through is not None:
+        query = replace(query, history_through=min(through, query.decision))
+    return estimate(query, list(comparable(query, rows)), policy=policy, strategy=strategy)

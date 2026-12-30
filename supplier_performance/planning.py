@@ -4,7 +4,14 @@ from dataclasses import asdict, replace
 
 from .calendar import instant, select_calendar
 from .csvio import day
-from .estimation import Policy, Strategy, comparable, estimate, history_rows, observation
+from .estimation import (
+    Policy,
+    Strategy,
+    comparable,
+    estimate,
+    observation,
+    prediction_history,
+)
 from .model import checked_id, iso, pieces
 
 CONTEXT = ("plant", "supplier", "part", "unit", "family", "supplier_group", "inspection", "expedited")
@@ -174,9 +181,8 @@ def forecast(
     item = next((r for r in snapshot["lines"] if r["line"] == line), None)
     if item is None:
         raise ValueError(f"Request names unknown release {line!r}")
-    return _answer(
-        snapshot, item, request, history_rows([] if history is None else history), policy, None, strategy
-    )
+    rows, through = prediction_history([] if history is None else history)
+    return _answer(snapshot, item, request, rows, policy, through, strategy)
 
 
 def attach_requests(review, requests, history=None):
@@ -184,12 +190,9 @@ def attach_requests(review, requests, history=None):
     if requests.get("schema") != "requests-v1" or not isinstance(requests.get("requests"), list):
         raise ValueError("Expected requests-v1 with a requests array")
     policy = Policy(**requests.get("policy", {}))
-    rows, through = [], None
-    if history is not None:
-        if history.get("schema") != "history-v1":
-            raise ValueError("Expected history-v1")
-        rows = history_rows(history["rows"])
-        through = day(history["through"]) if "through" in history else None
+    if history is not None and not isinstance(history, dict):
+        raise ValueError("Expected history-v1")
+    rows, through = prediction_history([] if history is None else history)
     lines = {row["line"]: {k: v for k, v in row.items() if k != "forecasts"} for row in review["lines"]}
     seen = set()
     for req in requests["requests"]:

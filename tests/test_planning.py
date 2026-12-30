@@ -50,6 +50,88 @@ def new_release():
 
 
 class PlanningTest(unittest.TestCase):
+    def test_supplier_durations_span_closed_days_and_never_complete_the_open_balance(self):
+        from supplier_performance.planning import attach_requests
+
+        # Friday to Tuesday spans four calendar days. Monday is closed.
+        doc = new_release()
+        doc["as_of"] = "2027-01-20T13:00Z"
+        doc["plants"]["East"]["closed"] = ["2027-01-18"]
+        doc["orders"] = [
+            dict(doc["orders"][0], line=line, qty=2, at="2027-01-15T09:00Z") for line in ("A", "B")
+        ]
+        doc["events"] = []
+        for line, qty in (("A", 2), ("B", 1)):
+            doc["events"].append(
+                dict(id="P" + line, line=line, kind="promise", due="2027-01-19", at="2027-01-15T10:00Z")
+            )
+            for kind, when in (("arrive", "19T08:00"), ("receive", "19T08:01"), ("clear", "20T12:00")):
+                doc["events"].append(
+                    dict(
+                        id=kind + line,
+                        line=line,
+                        kind=kind,
+                        at="2027-01-" + when + "Z",
+                        qty=qty,
+                        receipt="Lot" + line,
+                    )
+                )
+        for cutoff, usable in (("2027-01-19T12:00Z", None), ("2027-01-20T13:00Z", 5)):
+            view = project(doc, as_of=cutoff)
+            before = deepcopy(view)
+            result = attach_requests(
+                view,
+                {
+                    "schema": "requests-v1",
+                    "requests": [dict(line="B", required_qty=2, need_by="2027-01-22")],
+                },
+            )
+            self.assertEqual(view, before)
+            self.assertEqual(
+                [result[k] for k in ("met_original", "met_frozen", "scored_lines")], [1, 1, 1]
+            )
+            complete, partial = result["lines"]
+            self.assertEqual(
+                (complete["complete_receipt_days"], complete["complete_usable_days"]), (4, usable)
+            )
+            self.assertEqual(
+                (partial["excluded"], partial["outstanding"], partial["met_frozen"]), ("open", 1, None)
+            )
+            self.assertIsNone(partial["complete_usable_days"])
+            self.assertEqual(partial["forecasts"][0]["awaiting_arrival"], 1)
+            self.assertEqual(result["pools"], before["pools"])
+            group = result["groups"][0]
+            self.assertEqual(
+                (group["receipt_n"], group["median_receipt_days"], group["median_days"]), (1, 4, usable)
+            )
+
+    def test_forecast_sidecar_cannot_use_later_calibration_or_holdout_labels(self):
+        from supplier_performance import forecast
+        from supplier_performance.planning import attach_requests
+
+        # All 30 histories have decisions in 2026. The last eleven can inform
+        # evaluation only. Nineteen earlier decisions cannot support a forecast.
+        packet = project(new_release())
+        req = {
+            "schema": "requests-v1",
+            "requests": [dict(line="Next", required_qty=12, need_by="2027-01-14")],
+        }
+        history = dict(
+            schema="history-v1",
+            calibration_start="2026-01-23",
+            holdout_start="2026-01-28",
+            through="2027-01-03",
+            rows=sample(),
+        )
+        result = attach_requests(packet, req, history)["lines"][0]["forecasts"][0]
+        self.assertEqual(result["status"], "insufficient")
+        self.assertEqual(result["history_through"], "2026-01-22")
+        self.assertEqual(forecast(packet, history=history, **req["requests"][0]), result)
+        self.assertLessEqual(result["completed"], 19)
+        self.assertEqual(result["free"], 0)
+        self.assertEqual(packet["lines"][0]["excluded"], "open")
+        self.assertEqual(packet["scored_lines"], 0)
+
     def test_forecast_must_check_projected_receiving_against_need_even_if_median_is_later(self):
         from datetime import date, timedelta
 
